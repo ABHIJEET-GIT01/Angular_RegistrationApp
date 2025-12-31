@@ -1,0 +1,144 @@
+<section class="registrations-section">
+  <div class="container">
+    <div class="section-header">
+      <h2><i class="fas fa-table"></i> All Registrations</h2>
+      <span class="records-badge" *ngIf="totalRecords > 0">{{ totalRecords }} Records</span>
+    </div>
+
+    <!-- Debug Info -->
+    <!-- <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 20px; background: #f9f9f9;">
+      <p><strong>Debug Info:</strong></p>
+      <p>isLoading: {{ isLoading }}</p>
+      <p>registrations.length: {{ registrations?.length }}</p>
+      <p>totalRecords: {{ totalRecords }}</p>
+    </div> -->
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="text-center py-5">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-3">Loading registrations... (this may take a few seconds)</p>
+    </div>
+
+    <!-- Registrations Table -->
+    <div *ngIf="registrations && registrations.length > 0" class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Address</th>
+            <th>Qualification</th>
+            <th>Technologies</th>
+            <th>Experience</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let registration of registrations" class="registration-row">
+            <td>
+              <strong>{{ registration.name }}</strong>
+            </td>
+            <td>
+              <a [href]="'mailto:' + registration.email">{{ registration.email }}</a>
+            </td>
+            <td>{{ registration.address }}</td>
+            <td>{{ registration.qualification }}</td>
+            <td>
+              <span class="badge bg-primary" *ngIf="registration.technologies">
+                {{ registration.technologies }}
+              </span>
+            </td>
+            <td>
+              <span class="experience-badge" *ngIf="registration.experiences && registration.experiences.length > 0">
+                {{ registration.experiences.length }} entry(ies)
+              </span>
+              <span class="text-muted" *ngIf="!registration.experiences || registration.experiences.length === 0">
+                No experience
+              </span>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-sm btn-primary action-btn" title="View Details">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button class="btn btn-sm btn-warning action-btn" title="Edit">
+                <i class="fas fa-edit"></i>
+              </button>
+              <button class="btn btn-sm btn-danger action-btn" 
+                      (click)="deleteRegistration(registration.id!, registration.name)"
+                      title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && (!registrations || registrations.length === 0)" class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <p class="empty-state-text">No registrations found yet.</p>
+      <p class="empty-state-subtext">Fill out and submit the form above to get started!</p>
+    </div>
+
+    <!-- Pagination -->
+    <nav *ngIf="registrations && registrations.length > 0 && totalPages > 1" aria-label="Page navigation" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <!-- First Button -->
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button class="page-link" 
+                  (click)="goToPage(1)"
+                  [disabled]="currentPage === 1">
+            <i class="fas fa-angle-double-left"></i> First
+          </button>
+        </li>
+
+        <!-- Previous Button -->
+        <li class="page-item" [class.disabled]="currentPage === 1">
+          <button class="page-link" 
+                  (click)="goToPage(currentPage - 1)"
+                  [disabled]="currentPage === 1">
+            <i class="fas fa-angle-left"></i> Previous
+          </button>
+        </li>
+
+        <!-- Page Numbers -->
+        <li *ngFor="let page of pages" class="page-item" [class.active]="page === currentPage">
+          <button class="page-link" 
+                  (click)="goToPage(page)"
+                  [class.current-page]="page === currentPage">
+            {{ page }}
+          </button>
+        </li>
+
+        <!-- Next Button -->
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button class="page-link" 
+                  (click)="goToPage(currentPage + 1)"
+                  [disabled]="currentPage === totalPages">
+            Next <i class="fas fa-angle-right"></i>
+          </button>
+        </li>
+
+        <!-- Last Button -->
+        <li class="page-item" [class.disabled]="currentPage === totalPages">
+          <button class="page-link" 
+                  (click)="goToPage(totalPages)"
+                  [disabled]="currentPage === totalPages">
+            Last <i class="fas fa-angle-double-right"></i>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Pagination Info -->
+    <div *ngIf="registrations && registrations.length > 0 && totalPages > 1" class="pagination-info text-center mt-3">
+      <p>
+        Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong>
+        | Total Records: <strong>{{ totalRecords }}</strong>
+      </p>
+    </div>
+  </div>
+</section>

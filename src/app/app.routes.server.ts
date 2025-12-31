@@ -6,3 +6,14 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   }
 ];
+
+// export const serverRoutes: ServerRoute[] = [
+//   {
+//     path: 'api/**',
+//     renderMode: RenderMode.Disabled
+//   },
+//   {
+//     path: '**',
+//     renderMode: RenderMode.Server
+//   }
+// ];

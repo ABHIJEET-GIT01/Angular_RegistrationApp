@@ -1,0 +1,329 @@
+<main class="py-4" aria-label="Registration application">
+  <!-- Alert Component -->
+  <app-alert 
+    [message]="alertMessage" 
+    [type]="alertType"
+    [visible]="showAlert"
+    (closed)="showAlert = false">
+  </app-alert>
+
+  <!-- Registration Form Section -->
+  <section class="form-section">
+    <div class="container">
+      <div class="form-header">
+        <h1><i class="fas fa-user-plus"></i> Registration Form</h1>
+        <p class="form-subtitle">Create your account and join our community</p>
+      </div>
+
+      <div class="form-card">
+        <form [formGroup]="registrationForm" (ngSubmit)="submitForm()" novalidate>
+          <!-- Name Field -->
+          <div class="form-row">
+            <label for="name">Full Name <span class="text-danger">*</span></label>
+            <div class="form-group">
+              <input 
+                type="text" 
+                id="name" 
+                formControlName="name" 
+                placeholder="Enter your full name"
+                class="form-control"
+                [class.is-invalid]="registrationForm.get('name')?.invalid && registrationForm.get('name')?.touched" />
+              <div class="invalid-feedback" *ngIf="registrationForm.get('name')?.invalid && registrationForm.get('name')?.touched">
+                <span *ngIf="registrationForm.get('name')?.errors?.['required']">Name is required</span>
+                <span *ngIf="registrationForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Email Field -->
+          <div class="form-row">
+            <label for="email">Email Address <span class="text-danger">*</span></label>
+            <div class="form-group">
+              <input 
+                type="email" 
+                id="email" 
+                formControlName="email" 
+                placeholder="example@domain.com"
+                class="form-control"
+                [class.is-invalid]="registrationForm.get('email')?.invalid && registrationForm.get('email')?.touched" />
+              <div class="invalid-feedback" *ngIf="registrationForm.get('email')?.invalid && registrationForm.get('email')?.touched">
+                <span *ngIf="registrationForm.get('email')?.errors?.['required']">Email is required</span>
+                <span *ngIf="registrationForm.get('email')?.errors?.['email']">Please enter a valid email address</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Field -->
+          <div class="form-row">
+            <label for="address">Address <span class="text-danger">*</span></label>
+            <div class="form-group">
+              <input 
+                type="text" 
+                id="address" 
+                formControlName="address" 
+                placeholder="Enter your address"
+                class="form-control"
+                [class.is-invalid]="registrationForm.get('address')?.invalid && registrationForm.get('address')?.touched" />
+              <div class="invalid-feedback" *ngIf="registrationForm.get('address')?.invalid && registrationForm.get('address')?.touched">
+                <span *ngIf="registrationForm.get('address')?.errors?.['required']">Address is required</span>
+                <span *ngIf="registrationForm.get('address')?.errors?.['minlength']">Address must be at least 5 characters</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Qualification Field -->
+          <div class="form-row">
+            <label for="qualification">Qualification <span class="text-danger">*</span></label>
+            <div class="form-group">
+              <input 
+                type="text" 
+                id="qualification" 
+                formControlName="qualification" 
+                placeholder="e.g., Bachelor of Technology"
+                class="form-control"
+                [class.is-invalid]="registrationForm.get('qualification')?.invalid && registrationForm.get('qualification')?.touched" />
+              <div class="invalid-feedback" *ngIf="registrationForm.get('qualification')?.invalid && registrationForm.get('qualification')?.touched">
+                <span *ngIf="registrationForm.get('qualification')?.errors?.['required']">Qualification is required</span>
+                <span *ngIf="registrationForm.get('qualification')?.errors?.['minlength']">Qualification must be at least 2 characters</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Technologies Section -->
+          <div class="form-row" formGroupName="technologies">
+            <label>Technologies <span class="text-danger">*</span></label>
+            <div class="form-group">
+              <div class="checkbox-group">
+                <div class="checkbox-item" *ngFor="let tech of technologies">
+                  <input 
+                    type="checkbox" 
+                    [id]="'tech-' + tech.id" 
+                    [formControlName]="tech.id" />
+                  <label [for]="'tech-' + tech.id">{{ tech.label }}</label>
+                </div>
+              </div>
+              <div class="invalid-feedback d-block" *ngIf="registrationForm.get('technologies')?.invalid && registrationForm.get('technologies')?.touched">
+                Please select at least one Technology
+              </div>
+            </div>
+          </div>
+
+          <!-- Work Experience Section -->
+          <div class="experience-section">
+            <div class="experience-header">
+              <h6><i class="fas fa-briefcase"></i> Work Experience <span class="text-danger">*</span></h6>
+              <button 
+                type="button" 
+                class="btn btn-secondary btn-sm" 
+                (click)="addExperience()"
+                title="Add Experience">
+                <i class="fas fa-plus-circle"></i> Add Experience
+              </button>
+            </div>
+
+            <div formArrayName="experiences" class="experiences-container">
+              <div *ngIf="experiences.length === 0" class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Please add at least one work experience
+              </div>
+
+              <div *ngFor="let exp of experiences.controls; let i = index" 
+                   [formGroupName]="i" 
+                   class="experience-row">
+                <div class="experience-row-content">
+                  <div class="experience-inputs">
+                    <input 
+                      type="text" 
+                      formControlName="companyName" 
+                      placeholder="Company Name"
+                      class="form-control"
+                      [class.is-invalid]="exp.get('companyName')?.invalid && exp.get('companyName')?.touched" />
+                    <div class="invalid-feedback d-block" *ngIf="exp.get('companyName')?.invalid && exp.get('companyName')?.touched">
+                      Company name is required (min 2 characters)
+                    </div>
+                  </div>
+                  <div class="experience-years">
+                    <input 
+                      type="number" 
+                      formControlName="years" 
+                      placeholder="Years"
+                      min="0" 
+                      max="70"
+                      class="form-control"
+                      [class.is-invalid]="exp.get('years')?.invalid && exp.get('years')?.touched" />
+                    <div class="invalid-feedback d-block" *ngIf="exp.get('years')?.invalid && exp.get('years')?.touched">
+                      Years must be between 0-70
+                    </div>
+                  </div>
+                  <button 
+                    type="button" 
+                    class="btn btn-danger btn-delete" 
+                    (click)="removeExperience(i)"
+                    title="Delete this experience">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="form-submit-row">
+            <button 
+              type="submit" 
+              class="btn btn-success btn-lg"
+              [disabled]="isSubmitting">
+              <i class="fas fa-check-circle"></i> 
+              {{ isSubmitting ? 'Submitting...' : 'Submit Registration' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registration List Component -->
+  <app-registration-list></app-registration-list>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" *ngIf="isEditModalOpen" (click)="closeEditModal()"></div>
+  <div class="modal" [class.show]="isEditModalOpen" [style.display]="isEditModalOpen ? 'block' : 'none'">
+    <div class="modal-dialog modal-lg" (click)="$event.stopPropagation()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fas fa-edit"></i> Edit Registration</h5>
+          <button type="button" class="btn-close" (click)="closeEditModal()" title="Close modal"></button>
+        </div>
+
+        <div class="modal-body">
+          <form [formGroup]="editForm" novalidate>
+            <!-- Name Field -->
+            <div class="form-row">
+              <label for="edit-name">Full Name <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                id="edit-name" 
+                formControlName="name"
+                class="form-control"
+                [class.is-invalid]="editForm.get('name')?.invalid && editForm.get('name')?.touched" />
+              <div class="invalid-feedback" *ngIf="editForm.get('name')?.invalid && editForm.get('name')?.touched">
+                Name is required (min 2 characters)
+              </div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="form-row">
+              <label for="edit-email">Email <span class="text-danger">*</span></label>
+              <input 
+                type="email" 
+                id="edit-email" 
+                formControlName="email"
+                class="form-control"
+                [class.is-invalid]="editForm.get('email')?.invalid && editForm.get('email')?.touched" />
+              <div class="invalid-feedback" *ngIf="editForm.get('email')?.invalid && editForm.get('email')?.touched">
+                Please enter a valid email
+              </div>
+            </div>
+
+            <!-- Address Field -->
+            <div class="form-row">
+              <label for="edit-address">Address <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                id="edit-address" 
+                formControlName="address"
+                class="form-control"
+                [class.is-invalid]="editForm.get('address')?.invalid && editForm.get('address')?.touched" />
+              <div class="invalid-feedback" *ngIf="editForm.get('address')?.invalid && editForm.get('address')?.touched">
+                Address is required (min 5 characters)
+              </div>
+            </div>
+
+            <!-- Qualification Field -->
+            <div class="form-row">
+              <label for="edit-qualification">Qualification <span class="text-danger">*</span></label>
+              <input 
+                type="text" 
+                id="edit-qualification" 
+                formControlName="qualification"
+                class="form-control"
+                [class.is-invalid]="editForm.get('qualification')?.invalid && editForm.get('qualification')?.touched" />
+              <div class="invalid-feedback" *ngIf="editForm.get('qualification')?.invalid && editForm.get('qualification')?.touched">
+                Qualification is required (min 2 characters)
+              </div>
+            </div>
+
+            <!-- Technologies -->
+            <div class="form-row" formGroupName="technologies">
+              <label>Technologies <span class="text-danger">*</span></label>
+              <div class="checkbox-group">
+                <div class="checkbox-item" *ngFor="let tech of technologies">
+                  <input 
+                    type="checkbox" 
+                    [id]="'edit-tech-' + tech.id" 
+                    [formControlName]="tech.id" />
+                  <label [for]="'edit-tech-' + tech.id">{{ tech.label }}</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Experiences -->
+            <div class="experience-section">
+              <div class="experience-header">
+                <h6>Work Experience <span class="text-danger">*</span></h6>
+                <button 
+                  type="button" 
+                  class="btn btn-secondary btn-sm"
+                  (click)="addEditExperience()">
+                  <i class="fas fa-plus-circle"></i> Add
+                </button>
+              </div>
+
+              <div formArrayName="experiences">
+                <div *ngFor="let exp of editExperiences.controls; let i = index" 
+                     [formGroupName]="i" 
+                     class="experience-row">
+                  <div class="experience-row-content">
+                    <div class="experience-inputs">
+                      <input 
+                        type="text" 
+                        formControlName="companyName" 
+                        placeholder="Company Name"
+                        class="form-control" />
+                    </div>
+                    <div class="experience-years">
+                      <input 
+                        type="number" 
+                        formControlName="years" 
+                        placeholder="Years"
+                        min="0" 
+                        max="50"
+                        class="form-control" />
+                    </div>
+                    <button 
+                      type="button" 
+                      class="btn btn-danger btn-delete"
+                      (click)="removeEditExperience(i)"
+                      title="Delete experience">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeEditModal()">Close</button>
+          <button 
+            type="button" 
+            class="btn btn-primary"
+            (click)="submitEditForm()"
+            [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Saving...' : 'Save Changes' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
